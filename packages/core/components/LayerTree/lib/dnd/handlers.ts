@@ -262,6 +262,12 @@ export const onOutlineDragEnd = (
   setPreviewFence(false);
 
   if (dragged && drop) {
+    const { selectedItem, state } = ctx.appStore.getState();
+
+    const draggingSelected = dragged.itemId === selectedItem?.props.id;
+
+    const selectedTabBeforeMove = state.ui.fieldTab;
+
     // Move the component and select it
     moveComponent(
       dragged.itemId,
@@ -273,11 +279,17 @@ export const onOutlineDragEnd = (
     const moved =
       drop.zone !== dragged.zoneCompound || drop.index !== dragged.index;
 
+    // Select the same tab as before if moving the selected item
+    // (moving the component above left the next item in the zone as the new selected one
+    // and setUi resets the fieldTab if item selectors don't match)
+    const fieldTab = draggingSelected ? selectedTabBeforeMove : null;
+
     dispatch({
       type: "setUi",
       ui: {
         itemSelector: { zone: drop.zone, index: drop.index },
         isDragging: false,
+        fieldTab,
       },
       recordHistory: moved,
     });

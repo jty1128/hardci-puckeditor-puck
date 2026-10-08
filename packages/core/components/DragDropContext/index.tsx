@@ -438,6 +438,13 @@ const DragDropContextClient = ({
                 ? thisPreview.index - 1
                 : thisPreview?.index ?? index;
 
+            const { state, selectedItem } = appStore.getState();
+
+            const draggingSelected = selectedItem?.props.id === source.id;
+
+            // Track the currently selected tab to restore it after the move if needed
+            const fieldTabBeforeMove = state.ui.fieldTab;
+
             // Finalise the drag
             if (thisPreview) {
               zoneStore.setState({ previewIndex: {} });
@@ -465,6 +472,11 @@ const DragDropContextClient = ({
               initialSelector.current?.zone !== thisPreview?.zone ||
               initialSelector.current?.index !== commitIndex;
 
+            // Select the same tab as before if moving the selected item
+            // (moving the component above left the next item in the zone as the new selected one
+            // and setUi resets the fieldTab if item selectors don't match)
+            const fieldTab = draggingSelected ? fieldTabBeforeMove : null;
+
             dispatch({
               type: "setUi",
               ui: {
@@ -472,6 +484,7 @@ const DragDropContextClient = ({
                   ? { index: commitIndex, zone: thisPreview.zone }
                   : { index, zone },
                 isDragging: false,
+                fieldTab,
               },
               recordHistory: movedToNewPosition,
             });
